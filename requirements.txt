@@ -1,0 +1,9 @@
+﻿fastapi
+uvicorn[standard]
+python-multipart
+requests
+python-docx
+reportlab
+pdfminer.six
+python-dotenv
+aiofiles

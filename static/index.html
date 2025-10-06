@@ -1,0 +1,401 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Intellica — مساعد الأبحاث</title>
+  <style>
+    :root{
+      --bg: #0b0b0b;
+      --card: #0f0f12;
+      --purple: #9D00FF;
+      --purple-2: #6b00d9;
+      --glass: rgba(255,255,255,0.03);
+      --muted: rgba(255,255,255,0.55);
+      --accent: rgba(157,0,255,0.12);
+      --radius: 12px;
+      --maxw: 980px;
+    }
+    *{box-sizing:border-box;font-family: "Segoe UI", Tahoma, system-ui, "Helvetica Neue", Arial}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#020202);color:#eee}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:var(--maxw);background:linear-gradient(180deg,var(--card),#07070a);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(10,8,20,0.6);border:1px solid rgba(255,255,255,0.03);position:relative}
+    .brand{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:14px}
+    .brand h1{font-size:38px;margin:0;color:var(--purple);letter-spacing:2px;text-shadow:0 0 18px rgba(157,0,255,0.18)}
+    .brand p{margin:0;color:var(--muted);font-size:13px}
+    .lang-toggle{position:absolute;left:20px;top:18px;display:flex;gap:6px}
+    .lang-toggle button{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px 8px;border-radius:8px;color:var(--muted);cursor:pointer}
+    .grid{display:grid;grid-template-columns:1fr 460px;gap:18px}
+    @media(max-width:980px){.grid{grid-template-columns:1fr;}}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.015));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    input[type="text"], textarea{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff;outline:none}
+    textarea{min-height:320px;resize:vertical}
+    .muted{font-size:13px;color:var(--muted)}
+    .files{display:flex;flex-direction:column;gap:8px}
+    .file-card{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:var(--glass);border:1px dashed rgba(255,255,255,0.02)}
+    .controls{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+    .btn{padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;cursor:pointer;position:relative;overflow:visible}
+    .btn::after{content:"";position:absolute;inset:-2px;border-radius:12px;opacity:0;box-shadow:0 0 22px var(--purple);transition:opacity .28s, transform .28s;pointer-events:none}
+    .btn.primary{background:linear-gradient(90deg,var(--purple),var(--purple-2));border:none;color:#fff;box-shadow:0 8px 30px rgba(157,0,255,0.14)}
+    .btn.primary::after{opacity:0.9;transform:scale(1.02)}
+    .btn.ghost{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.04)}
+    .btn:hover::after{opacity:0.95;transform:scale(1.06)}
+    .radio{display:flex;gap:8px;align-items:center}
+    .footer{margin-top:14px;text-align:center;color:var(--muted);font-size:13px}
+    .meta{display:flex;gap:8px;align-items:center;justify-content:space-between}
+    .source-note{font-size:12px;color:var(--muted);margin-top:6px}
+    .row{display:flex;gap:10px;align-items:center}
+    .small{font-size:13px}
+    .result-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .badge{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);font-size:13px;color:var(--muted);border:1px solid rgba(255,255,255,0.02)}
+    .actions{display:flex;gap:8px}
+    .result-card{background:#05050a;border-radius:12px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.02);min-height:220px;white-space:pre-wrap;overflow:auto}
+    @media(max-width:480px){
+      .brand h1{font-size:28px}
+      .card{padding:14px}
+      .btn{padding:10px 12px;font-size:14px}
+      textarea{min-height:220px}
+    }
+    ::-webkit-scrollbar{height:8px;width:8px}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.06);border-radius:8px}
+  </style>
+</head>
+<body>
+  <div class="lang-toggle">
+    <button id="toAr" title="العربية">AR</button>
+    <button id="toEn" title="English">EN</button>
+  </div>
+  <div class="wrap">
+    <div class="card" role="application">
+      <div class="brand">
+        <h1 id="brandTitle">Intellica</h1>
+        <p id="brandSub">مساعد الأبحاث — اكتب فكرة البحث وخلّي البرنامج يكمل الباقي</p>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <label id="labelIdea">✍️ اكتب فكرة البحث</label>
+          <input id="idea" type="text" placeholder="مثال: تأثير السوشيال ميديا على تحصيل طلبة الجامعة" />
+
+          <div style="height:12px"></div>
+
+          <label id="labelFiles">📎 إضافة ملفات (PDF / Word) كمراجع</label>
+          <div class="files">
+            <label class="file-card" id="uploadCard" style="cursor:pointer">
+              <div>
+                <strong id="uploadText">اضغط أو اسحب الملفات هنا</strong>
+                <div class="muted" style="margin-top:6px" id="uploadNote">يدعم: .pdf .doc .docx (ممكن ترفع أكتر من ملف)</div>
+              </div>
+              <input id="fileInput" type="file" accept=".pdf,.doc,.docx" multiple style="display:none" />
+            </label>
+
+            <div id="fileList"></div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <label id="labelSource">🔎 طريقة استخدام المصادر</label>
+          <div class="toggles">
+            <label class="radio"><input type="radio" name="sourceMode" value="external" id="modeExternal"> <span id="textExternal">استخدام مصادر من النت</span></label>
+            <label class="radio"><input type="radio" name="sourceMode" value="attached" id="modeAttached" checked> <span id="textAttached">استخدام الملفات المرفوعة بس</span></label>
+            <div class="source-note" id="sourceNote">لو اخترت "استخدام مصادر من النت"، خانة رفع الملفات هتتقفل وهيعتمد على الإنترنت (باستثناء ويكيبيديا)</div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <label id="labelFormat">🎚️ تنسيق البحث (اختياري)</label>
+          <div style="display:flex;gap:12px;align-items:center">
+            <label class="radio"><input type="radio" name="formatStyle" value="apa"> APA</label>
+            <label class="radio"><input type="radio" name="formatStyle" value="chatgpt" checked> ChatGPT Style</label>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="controls">
+            <div class="meta">
+              <div class="left">
+                <div class="badge" id="badgeFormat">التنسيق: APA / MLA</div>
+                <div class="muted small" id="mutedChoose">اختار التنسيق فوق</div>
+              </div>
+              <div class="row">
+                <button class="btn ghost" id="clearBtn">مسح الحقول</button>
+                <button class="btn primary" id="startBtn">يلا نكتب البحث</button>
+              </div>
+            </div>
+
+            <div class="muted small" id="noteDev">ملاحظة: دي نسخة تجربة — بعد الضغط هتجيلك النتيجة من الخادم. علشان يشتغل الموديل لازم تحط مفاتيح GEMINI أو OPENAI في ملف .env على السيرفر.</div>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+          <div class="result-header">
+            <div>
+              <label style="margin:0" id="resultLabel">🧾 النتيجة النهائية للبحث</label>
+              <div class="muted small" id="resultNote">تقدر تنسخها أو تنزّلها بصيغة Word / PDF</div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="copyBtn">نسخ</button>
+              <button class="btn" id="downloadDocBtn">تحميل .docx</button>
+              <button class="btn" id="downloadPdfBtn">تحميل .pdf</button>
+            </div>
+          </div>
+
+          <div class="result-card" id="resultArea" aria-readonly="true">النتيجة هتظهر هنا بعد الضغط على "يلا نكتب البحث"</div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div class="muted" id="sourcesHint">المراجع هتظهر في آخر البحث أوتوماتيك</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn ghost" id="editBtn">تعديل يدوي</button>
+              <button class="btn ghost" id="refreshBtn">حاول تاني</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer" id="footerText">Created by 3MASHA<br>I will love you forever, D</div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const fileInput = document.getElementById("fileInput");
+    const uploadCard = document.getElementById("uploadCard");
+    const fileList = document.getElementById("fileList");
+    const modeExternal = document.getElementById("modeExternal");
+    const modeAttached = document.getElementById("modeAttached");
+    const startBtn = document.getElementById("startBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const idea = document.getElementById("idea");
+    const resultArea = document.getElementById("resultArea");
+    const copyBtn = document.getElementById("copyBtn");
+    const downloadDocBtn = document.getElementById("downloadDocBtn");
+    const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+    const editBtn = document.getElementById("editBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    // Language toggle
+    const toAr = document.getElementById("toAr");
+    const toEn = document.getElementById("toEn");
+    const brandTitle = document.getElementById("brandTitle");
+    const brandSub = document.getElementById("brandSub");
+    const labelIdea = document.getElementById("labelIdea");
+    const labelFiles = document.getElementById("labelFiles");
+    const uploadText = document.getElementById("uploadText");
+    const uploadNote = document.getElementById("uploadNote");
+    const labelSource = document.getElementById("labelSource");
+    const textExternal = document.getElementById("textExternal");
+    const textAttached = document.getElementById("textAttached");
+    const sourceNote = document.getElementById("sourceNote");
+    const labelFormat = document.getElementById("labelFormat");
+    const badgeFormat = document.getElementById("badgeFormat");
+    const mutedChoose = document.getElementById("mutedChoose");
+    const noteDev = document.getElementById("noteDev");
+    const resultLabel = document.getElementById("resultLabel");
+    const resultNote = document.getElementById("resultNote");
+    const footerText = document.getElementById("footerText");
+    const sourcesHint = document.getElementById("sourcesHint");
+
+    let lang = "ar"; // default Arabic (Egyptian)
+
+    function escapeHtml(text){ return (text+"").replace(/[&<>"']/g, function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[s];}); }
+
+    function switchToArabic(){
+      lang="ar";
+      brandTitle.textContent = "Intellica";
+      brandSub.textContent = "مساعد الأبحاث — اكتب فكرة البحث وخلّي البرنامج يكمل الباقي";
+      labelIdea.textContent = "✍️ اكتب فكرة البحث";
+      labelFiles.textContent = "📎 إضافة ملفات (PDF / Word) كمراجع";
+      uploadText.textContent = "اضغط أو اسحب الملفات هنا";
+      uploadNote.textContent = "يدعم: .pdf .doc .docx (ممكن ترفع أكتر من ملف)";
+      labelSource.textContent = "🔎 طريقة استخدام المصادر";
+      textExternal.textContent = "استخدام مصادر من النت";
+      textAttached.textContent = "استخدام الملفات المرفوعة بس";
+      sourceNote.textContent = 'لو اخترت "استخدام مصادر من النت"، خانة رفع الملفات هتتقفل وهيعتمد على الإنترنت (باستثناء ويكيبيديا)';
+      labelFormat.textContent = "🎚️ تنسيق البحث (اختياري)";
+      badgeFormat.textContent = "التنسيق: APA / MLA";
+      mutedChoose.textContent = "اختار التنسيق فوق";
+      noteDev.textContent = "ملاحظة: دي نسخة تجربة — بعد الضغط هتجيلك النتيجة من الخادم. علشان يشتغل الموديل لازم تحط مفاتيح GEMINI أو OPENAI في ملف .env على السيرفر.";
+      resultLabel.textContent = "🧾 النتيجة النهائية للبحث";
+      resultNote.textContent = "تقدر تنسخها أو تنزّلها بصيغة Word / PDF";
+      footerText.innerHTML = "Created by 3MASHA<br>I will love you forever, D";
+      sourcesHint.textContent = "المراجع هتظهر في آخر البحث أوتوماتيك";
+      startBtn.textContent = "يلا نكتب البحث";
+      clearBtn.textContent = "مسح الحقول";
+      copyBtn.textContent = "نسخ";
+      downloadDocBtn.textContent = "تحميل .docx";
+      downloadPdfBtn.textContent = "تحميل .pdf";
+      editBtn.textContent = "تعديل يدوي";
+      refreshBtn.textContent = "حاول تاني";
+      resultArea.textContent = "النتيجة هتظهر هنا بعد الضغط على \"يلا نكتب البحث\"";
+    }
+
+    function switchToEnglish(){
+      lang="en";
+      brandTitle.textContent = "Intellica";
+      brandSub.textContent = "Research assistant — type your idea and let it write the paper";
+      labelIdea.textContent = "✍️ Write your research idea";
+      labelFiles.textContent = "📎 Add files (PDF / Word) as references";
+      uploadText.textContent = "Click or drop files here";
+      uploadNote.textContent = "Supports: .pdf .doc .docx (multiple files)";
+      labelSource.textContent = "🔎 Sources usage";
+      textExternal.textContent = "Use external sources";
+      textAttached.textContent = "Use attached files only";
+      sourceNote.textContent = 'If you choose "Use external sources", the upload area will be disabled and the research will use web sources (excluding Wikipedia)';
+      labelFormat.textContent = "🎚️ Research format (optional)";
+      badgeFormat.textContent = "Format: APA / MLA";
+      mutedChoose.textContent = "Choose the format above";
+      noteDev.textContent = "Note: This is a demo — after clicking, the backend will return the result. Add GEMINI or OPENAI key in .env to enable the model.";
+      resultLabel.textContent = "🧾 Final research output";
+      resultNote.textContent = "You can copy or download as Word / PDF";
+      footerText.innerHTML = "Created by 3MASHA<br>I will love you forever, D";
+      sourcesHint.textContent = "Sources will be listed at the end of the paper automatically";
+      startBtn.textContent = "Start Writing";
+      clearBtn.textContent = "Clear";
+      copyBtn.textContent = "Copy";
+      downloadDocBtn.textContent = "Download .docx";
+      downloadPdfBtn.textContent = "Download .pdf";
+      editBtn.textContent = "Edit";
+      refreshBtn.textContent = "Regenerate";
+      resultArea.textContent = "The output will appear here after you press \"Start Writing\"...";
+    }
+
+    toAr.addEventListener("click", switchToArabic);
+    toEn.addEventListener("click", switchToEnglish);
+
+    // File upload UI
+    uploadCard.addEventListener("click", ()=> fileInput.click());
+    fileInput.addEventListener("change", ()=> renderFiles());
+
+    function renderFiles(){
+      const files = Array.from(fileInput.files);
+      fileList.innerHTML = "";
+      if(files.length===0){
+        fileList.innerHTML = '<div class="muted">مافيش ملفات مرفوعة</div>';
+        return;
+      }
+      files.forEach((f, idx)=>{
+        const el = document.createElement("div");
+        el.className="file-card";
+        el.innerHTML = `<div><strong>$${"{escapeHtml(f.name)}"}</strong><div class="muted">$${"{readableFileSize(f.size)}"}</div></div>
+                        <div><button class="btn" data-idx="${idx}">حذف</button></div>`;
+        fileList.appendChild(el);
+      });
+      fileList.querySelectorAll("button").forEach(b=> b.addEventListener("click", (ev)=>{
+        const idx = +ev.currentTarget.dataset.idx;
+        removeFileAtIndex(idx);
+      }));
+    }
+
+    function removeFileAtIndex(idx){
+      const dt = new DataTransfer();
+      const files = Array.from(fileInput.files);
+      files.forEach((f,i)=>{ if(i!==idx) dt.items.add(f); });
+      fileInput.files = dt.files;
+      renderFiles();
+    }
+
+    function readableFileSize(size){
+      if(size<1024) return size+" B";
+      if(size<1024*1024) return Math.round(size/1024)+" KB";
+      return Math.round(size/(1024*1024))+" MB";
+    }
+
+    // Mode toggles
+    function updateMode(){
+      if(modeExternal.checked){
+        fileInput.disabled = true;
+        uploadCard.style.opacity = "0.5";
+        fileInput.value=""; renderFiles();
+      } else {
+        fileInput.disabled = false;
+        uploadCard.style.opacity = "1";
+      }
+    }
+    modeExternal.addEventListener("change", updateMode);
+    modeAttached.addEventListener("change", updateMode);
+    updateMode();
+
+    // Start button: call backend /generate
+    startBtn.addEventListener("click", async ()=>{
+      const ideaText = idea.value.trim();
+      if(!ideaText){
+        alert(lang==='ar' ? 'اكتب فكرة البحث الأول' : 'Write the research idea first');
+        idea.focus();
+        return;
+      }
+
+      startBtn.disabled = true;
+      startBtn.textContent = lang==='ar' ? 'جاري الكتابة...' : 'Writing...';
+      resultArea.textContent = "";
+
+      const form = new FormData();
+      form.append("idea", ideaText);
+      form.append("source_mode", modeExternal.checked ? "external" : "attached");
+      const formatStyle = document.querySelector('input[name="formatStyle"]:checked') ? document.querySelector('input[name="formatStyle"]:checked').value : "chatgpt";
+      form.append("format_style", formatStyle);
+
+      if(modeAttached.checked){
+        const files = fileInput.files;
+        for(let i=0;i<files.length;i++) form.append("files", files[i]);
+      }
+
+      try{
+        const resp = await fetch("http://127.0.0.1:10000/generate", { method: "POST", body: form});
+        if(!resp.ok) throw new Error("server error");
+        const data = await resp.json();
+        if(lang==='ar'){
+          resultArea.textContent = data.text + "\n\nالمصادر:\n" + (data.sources || []).join("\n");
+        } else {
+          resultArea.textContent = data.text + "\n\nSources:\n" + (data.sources || []).join("\n");
+        }
+      }catch(err){
+        console.error(err); alert(lang==='ar' ? 'خطأ في الاتصال بالخادم أو في توليد البحث' : 'Server connection or generation error');
+      }finally{
+        startBtn.disabled = false; startBtn.textContent = lang==='ar' ? 'يلا نكتب البحث' : 'Start Writing';
+      }
+    });
+
+    // Copy
+    copyBtn.addEventListener("click", ()=>{
+      if(!resultArea.textContent.trim()){ alert(lang==='ar' ? 'مافيش حاجة لنسخها' : 'No result to copy'); return; }
+      navigator.clipboard.writeText(resultArea.textContent).then(()=>{ alert(lang==='ar' ? 'اتنسخ' : 'Copied'); }, ()=> alert(lang==='ar' ? 'فشل النسخ' : 'Copy failed'));
+    });
+
+    // Download .docx
+    downloadDocBtn.addEventListener("click", async ()=>{
+      if(!resultArea.textContent.trim()){ alert(lang==='ar' ? 'مافيش حاجة للتحميل' : 'No result to download'); return; }
+      try{
+        const resp = await fetch("http://127.0.0.1:10000/export/docx", { method: "POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({text: resultArea.textContent})});
+        if(!resp.ok) throw new Error("export error");
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href=url; a.download="Intellica_research.docx"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      }catch(e){console.error(e); alert(lang==='ar' ? 'فشل تصدير .docx' : 'Export .docx failed');}
+    });
+
+    // Download PDF
+    downloadPdfBtn.addEventListener("click", async ()=>{
+      if(!resultArea.textContent.trim()){ alert(lang==='ar' ? 'مافيش حاجة للتحميل' : 'No result to download'); return; }
+      try{
+        const resp = await fetch("http://127.0.0.1:10000/export/pdf", { method: "POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({text: resultArea.textContent})});
+        if(!resp.ok) throw new Error("export error");
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href=url; a.download="Intellica_research.pdf"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      }catch(e){console.error(e); alert(lang==='ar' ? 'فشل تصدير PDF' : 'Export PDF failed');}
+    });
+
+    // Clear
+    clearBtn.addEventListener("click", ()=>{ idea.value=""; fileInput.value=""; renderFiles(); resultArea.textContent=""; modeAttached.checked=true; updateMode(); });
+
+    // Edit toggle
+    editBtn.addEventListener("click", ()=>{ alert(lang==='ar' ? 'افتح الملف للتعديل يدوياً أو استخدم زر "مسح الحقول" لإعادة البدء' : 'Use external editor to edit the result or clear fields to restart'); });
+
+    // Refresh
+    refreshBtn.addEventListener("click", ()=>{ const ideaText = idea.value.trim(); if(!ideaText){ alert(lang==='ar' ? 'اكتب فكرة البحث أولاً' : 'Write idea first'); return; } startBtn.click(); });
+
+    // init UI in Arabic
+    switchToArabic();
+    renderFiles();
+  </script>
+</body>
+</html>
